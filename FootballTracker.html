@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Stats Tracker</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    text-align: center;
+    padding: 15px;
+    background: #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.5em;
+    color: #333;
+  }
+  .byline {
+    font-size: 0.9em;
+    color: #777;
+    margin-top: 5px;
+  }
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.2em;
+    margin: 10px 0;
+    font-weight: bold;
+    color: #000;
+    gap: 10px;
+  }
+  .editable-name {
+    border-bottom: 2px dashed transparent;
+    padding: 2px 4px;
+    min-width: 70px;
+  }
+  .editable-name:hover {
+    border-bottom: 2px dashed #aaa;
+    cursor: text;
+  }
+  .editable-name[contenteditable="true"] {
+    background-color: #fff8dc;
+    outline: none;
+  }
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 15px;
+    justify-content: space-around;
+  }
+  .team {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    flex: 1 1 300px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  h2 {
+    text-align: center;
+    margin-bottom: 5px;
+    color: #222;
+  }
+  /* Analytics */
+  .stats-container {
+    background: #fafafa;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+  }
+  .stats-container h3 {
+    margin-top: 0;
+    font-size: 1.1em;
+    text-align: center;
+    color: #555;
+  }
+  .stats-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    font-size: 0.95em;
+  }
+  .stats-list div {
+    background: #fff;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 1px solid #eee;
+    text-align: center;
+  }
+  /* Buttons */
+  .goal-button {
+    background: #28a745;
+    color: white;
+    font-size: 1.2em;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .goal-button:hover { background: #218838; }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .buttons button {
+    flex: 1 1 calc(50% - 10px);
+    padding: 10px;
+    font-size: 14px;
+    border: none;
+    background: #e0e0e0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .buttons button:hover { background: #d5d5d5; }
+  .bottom-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  .big-button {
+    flex: 1;
+    font-size: 1.2em;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .passes { background-color: #007bff; }
+  .passes:hover { background-color: #0069d9; }
+  .miss-passes { background-color: #dc3545; }
+  .miss-passes:hover { background-color: #c82333; }
+  .undo-button {
+    background: #ff9800;
+    color: white;
+    font-size: 1.1em;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .undo-button:hover { background: #e68900; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Football Stats Tracker</h1>
+  <div class="byline">by Keyo</div>
+  <div class="scoreboard">
+    <span id="teamANameDisplay" class="editable-name" contenteditable="true" onblur="saveTeamName('A')" onkeydown="checkEnter(event,'A')">Team A</span>
+    <span id="scoreA">0</span> -
+    <span id="scoreB">0</span>
+    <span id="teamBNameDisplay" class="editable-name" contenteditable="true" onblur="saveTeamName('B')" onkeydown="checkEnter(event,'B')">Team B</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Team A -->
+  <div class="team" id="teamA">
+    <h2>Team A</h2>
+    <div class="stats-container">
+      <h3>Current Stats</h3>
+      <div id="statsA" class="stats-list"></div>
+    </div>
+    <button class="goal-button" onclick="updateGoal('A')">Goal</button>
+    <div class="buttons">
+      <button onclick="updateStat('A','shotsTaken')">Shots Taken</button>
+      <button onclick="updateStat('A','shotsOnTarget')">Shots on Target</button>
+      <button onclick="updateStat('A','corners')">Corners</button>
+      <button onclick="updateStat('A','offsides')">Offsides</button>
+      <button onclick="updateStat('A','fouls')">Fouls</button>
+    </div>
+    <div class="bottom-buttons">
+      <button class="big-button passes" onclick="updateStat('A','passes')">Passes</button>
+      <button class="big-button miss-passes" onclick="updateStat('A','missedPasses')">Missed Passes</button>
+    </div>
+  </div>
+
+  <!-- Team B -->
+  <div class="team" id="teamB">
+    <h2>Team B</h2>
+    <div class="stats-container">
+      <h3>Current Stats</h3>
+      <div id="statsB" class="stats-list"></div>
+    </div>
+    <button class="goal-button" onclick="updateGoal('B')">Goal</button>
+    <div class="buttons">
+      <button onclick="updateStat('B','shotsTaken')">Shots Taken</button>
+      <button onclick="updateStat('B','shotsOnTarget')">Shots on Target</button>
+      <button onclick="updateStat('B','corners')">Corners</button>
+      <button onclick="updateStat('B','offsides')">Offsides</button>
+      <button onclick="updateStat('B','fouls')">Fouls</button>
+    </div>
+    <div class="bottom-buttons">
+      <button class="big-button passes" onclick="updateStat('B','passes')">Passes</button>
+      <button class="big-button miss-passes" onclick="updateStat('B','missedPasses')">Missed Passes</button>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; margin:20px;">
+  <button class="undo-button" onclick="undoLast()">Undo Last</button><br>
+  <button onclick="exportCSV()">Export CSV</button>
+</div>
+
+<script>
+let stats = {
+  A: {Passes:0, "Missed Passes":0, "Shots Taken":0, "Shots on Target":0, Goals:0, Corners:0, Offsides:0, Fouls:0},
+  B: {Passes:0, "Missed Passes":0, "Shots Taken":0, "Shots on Target":0, Goals:0, Corners:0, Offsides:0, Fouls:0}
+};
+
+let teamANamed = "Team A";
+let teamBNamed = "Team B";
+let logEntries = [];
+let actionHistory = []; // store all actions for multiple undos
+
+function updateDisplay(team) {
+  document.getElementById(`stats${team}`).innerHTML =
+    Object.entries(stats[team])
+    .map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`)
+    .join('');
+}
+
+function logAction(team, action) {
+  let now = new Date();
+  let dateStr = now.toLocaleDateString();
+  let timeStr = now.toLocaleTimeString();
+  logEntries.push({Team: team === 'A' ? teamANamed : teamBNamed, Action: action, Date: dateStr, Time: timeStr});
+  actionHistory.push({team, action});
+}
+
+function updateStat(team, statKey) {
+  let displayName = Object.keys(stats[team])
+    .find(k => k.toLowerCase().replace(/\s/g,'') === statKey.toLowerCase().replace(/\s/g,''));
+  stats[team][displayName]++;
+  logAction(team, displayName);
+  updateDisplay(team);
+}
+
+function updateGoal(team) {
+  stats[team].Goals++;
+  stats[team]["Shots on Target"]++;
+  document.getElementById(team === 'A' ? 'scoreA' : 'scoreB').textContent = stats[team].Goals;
+  logAction(team, 'Goal');
+  updateDisplay(team);
+}
+
+function exportCSV() {
+  let csv = 'Team,Action,Date,Time\n';
+  logEntries.forEach(e => {
+    csv += `${e.Team},${e.Action},${e.Date},${e.Time}\n`;
+  });
+  let blob = new Blob([csv], { type: 'text/csv' });
+  let link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'match_log.csv';
+  link.click();
+}
+
+function undoLast() {
+  if (actionHistory.length === 0) return alert('No action to undo.');
+  let { team, action } = actionHistory.pop();
+  if (stats[team][action] > 0) stats[team][action]--;
+  
+  if (action === 'Goal') {
+    document.getElementById(team === 'A' ? 'scoreA' : 'scoreB').textContent = stats[team].Goals;
+    if (stats[team]["Shots on Target"] > 0) stats[team]["Shots on Target"]--;
+  }
+  logEntries.pop();
+  updateDisplay(team);
+}
+
+// Inline editing save
+function saveTeamName(team) {
+  let el = team === 'A' ? document.getElementById("teamANameDisplay") : document.getElementById("teamBNameDisplay");
+  let name = el.textContent.trim();
+  if (!name) name = team === 'A' ? "Team A" : "Team B";
+  if (team === 'A') teamANamed = name; else teamBNamed = name;
+  el.textContent = name;
+}
+
+// Allow pressing Enter to save
+function checkEnter(event, team) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    saveTeamName(team);
+    event.target.blur();
+  }
+}
+
+updateDisplay('A');
+updateDisplay('B');
+</script>
+</body>
+</html>
